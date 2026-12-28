@@ -1,0 +1,43 @@
+name: Build LensCraft Studio APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Build Debug APK
+        run: gradle assembleDebug --no-daemon
+      - name: Rename Direct APK
+        run: cp app/build/outputs/apk/debug/app-debug.apk LensCraft-Studio-v1.9.0.apk
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: LensCraft-Studio-Debug-APK
+          path: LensCraft-Studio-v1.9.0.apk
+      - name: Publish GitHub Release (Direct Fast APK)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.9.0-build-${{ github.run_number }}
+          name: LensCraft Studio v1.9.0 (Fast arm64 APK)
+          body: |
+            - Smaller arm64-v8a APK for much faster mobile downloads
+            - Direct .apk link (no .zip extraction needed)
+            - Full-App AI Copilot + FrameAdvisor + v8 Pro Studio features
+          files: LensCraft-Studio-v1.9.0.apk
